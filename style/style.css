@@ -1,7 +1,127 @@
-.background{
-    background-color: #e0fbfc;
+@font-face {
+    font-family: 'Insanibc';
+    src: url('../Fonts/Insanibc/Insanibc.ttf') format('truetype');
+    font-weight: bold;
 }
 
-.header{
-    background-color: #ee6c4d;
+@font-face {
+    font-family: 'Insanibc';
+    src: url('../Fonts/Insanibc/Insanibu.ttf') format('truetype');
+    font-weight: normal;
+}
+
+@font-face {
+    font-family: 'TommySoft';
+    src: url('../Fonts/MADE Tommy Soft/MADE Tommy Soft Thin PERSONAL USE.otf') format('opentype');
+    font-weight: 100;
+}
+
+@font-face {
+    font-family: 'TommySoft';
+    src: url('../Fonts/MADE Tommy Soft/MADE Tommy Soft Light PERSONAL USE.otf') format('opentype');
+    font-weight: 300;
+}
+
+@font-face {
+    font-family: 'TommySoft';
+    src: url('../Fonts/MADE Tommy Soft/MADE Tommy Soft Regular PERSONAL USE.otf') format('opentype');
+    font-weight: 400;
+}
+
+@font-face {
+    font-family: 'TommySoft';
+    src: url('../Fonts/MADE Tommy Soft/MADE Tommy Soft Medium PERSONAL USE.otf') format('opentype');
+    font-weight: 500;
+}
+
+@font-face {
+    font-family: 'TommySoft';
+    src: url('../Fonts/MADE Tommy Soft/MADE Tommy Soft Bold PERSONAL USE.otf') format('opentype');
+    font-weight: 700;
+}
+
+@font-face {
+    font-family: 'TommySoft';
+    src: url('../Fonts/MADE Tommy Soft/MADE Tommy Soft ExtraBold PERSONAL USE.otf') format('opentype');
+    font-weight: 800;
+}
+
+body {
+    background-color: #fff5e6;
+    font-family: 'TommySoft', sans-serif;
+    font-weight: 400;
+}
+
+h1, h2, h3 {
+    font-family: 'Insanibc', sans-serif;
+}
+
+h4, h5, h6,
+.card-title,
+.card-header,
+.modal-title,
+.badge,
+th {
+    font-family: 'TommySoft', sans-serif;
+    font-weight: 700;
+}
+
+.text-muted, .small, small {
+    font-weight: 300;
+}
+
+.card {
+    background-color: #ffffff;
+}
+
+.table {
+    background-color: #ffffff;
+}
+
+.table tbody tr {
+    background-color: #ffffff;
+}
+
+:root {
+    --rouge:  #f94144;
+    --orange: #f3722c;
+    --jaune:  #f8961e;
+}
+
+.site-header, .site-footer {
+    background-color: var(--orange);
+}
+
+.section-title {
+    background-color: var(--rouge);
+}
+
+.card-header-orange {
+    background-color: var(--orange) !important;
+}
+
+.card-header-jaune {
+    background-color: var(--jaune) !important;
+}
+
+.btn-custom {
+    background-color: var(--orange);
+    border-color: var(--orange);
+    color: white;
+}
+
+.btn-custom:hover {
+    background-color: var(--rouge);
+    border-color: var(--rouge);
+    color: white;
+}
+
+.badge-orange {
+    background-color: var(--orange);
+    color: white;
+}
+
+.badge-jaune {
+    background-color: var(--jaune);
+    color: white;
 }

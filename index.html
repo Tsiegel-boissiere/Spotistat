@@ -3,45 +3,180 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style/style.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="script/Alpine.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <title>Spoti'stat</title>
   </head>
-  <header class="bg-primary text-white text-center py-5">
-    <h1 class="fw-bold">Les Banger musicales qu'écoute Thomas</h1>
-    <p class="mb-0">Voici un petit exemple des musiques que j'écoute</p>
-</header>
+  <body x-data="gestionTableau">
 
-<div class="container mt-4">
-    <div class="bg-info text-white p-3 d-flex justify-content-between align-items-center rounded-top">
-        <h2 class="h5 mb-0 fw-bold">Liste des Morceaux</h2>
-        
-        <div class="input-group w-25">
-            <span class="input-group-text bg-white border-end-0">
-                <i class="bi bi-search"></i> </span>
-            <input type="text" class="form-control border-start-0" placeholder="Rechercher...">
+  <header class="site-header text-white text-center py-5">
+    <h1 class="fw-bold">Les musiques que Thomas écoute</h1>
+    <p class="mb-0">interdit de juger !</p>
+  </header>
+
+  <div class="container mt-5">
+    <div class="row g-4">
+      <div class="col-6">
+        <div class="card h-100">
+          <div class="card-header card-header-orange text-white fw-bold">Les GOAT</div>
+          <div class="card-body" style="height: 320px;">
+            <canvas id="chartArtistes"></canvas>
+          </div>
         </div>
+      </div>
+      <div class="col-6">
+        <div class="card h-100">
+          <div class="card-header card-header-jaune text-white fw-bold">Les différents styles de musique que j'écoute</div>
+          <div class="card-body" style="height: 320px;">
+            <canvas id="chartGenres"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mt-5">
+    <div class="section-title text-white p-3 rounded-top">
+      <h2 class="h5 mb-0 fw-bold">Liste des Morceaux</h2>
     </div>
     <table class="table table-hover align-middle border-start border-end border-bottom">
       <thead>
-          <tr class="table-light">
-            <th scope="col">Titre</th>
-            <th scope="col">Artiste</th>
-            <th scope="col">Album</th>
-            </tr>
-          </thead>
-            
-          <tr class="table-light">
-                <td>Beautiful</td>
-                <td>Reimei</td>
-                <td>みちしるべ</td>
+        <tr class="table-light">
+          <th scope="col">Titre</th>
+          <th scope="col">Artiste</th>
+          <th scope="col">Album</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <template x-for="track in morceau" :key="track.id">
+          <tr>
+            <td x-text="track.name"></td>
+            <td x-text="track.artists?.[0]?.name"></td>
+            <td x-text="track.album?.name"></td>
+            <td>
+              <button class="btn btn-custom btn-sm" @click="ouvrirDetails(track)">&#9432; Détails</button>
+            </td>
           </tr>
+        </template>
+      </tbody>
     </table>
-    
+  </div>
 
+  <div class="container mt-5">
+    <h3 class="text-center mb-4 fw-bold">Albums les plus populaires</h3>
+    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3">
+      <template x-for="album in albums" :key="album.id">
+        <div class="col">
+          <div class="card h-100">
+            <img :src="album.image" class="card-img-top" style="height: 150px; object-fit: cover;">
+            <div class="card-body p-2">
+              <h6 class="card-title fw-bold mb-1" x-text="album.name"></h6>
+              <p class="card-text small text-muted mb-1" x-text="album.artist"></p>
+              <p class="card-text small text-muted mb-2" x-text="album.release_date"></p>
+            </div>
+            <div class="d-flex gap-2 align-items-start ms-2 mb-2">
+              <span class="badge badge-jaune" x-text="album.total_tracks + ' titres'"></span>
+              <span class="badge badge-orange" x-text="album.popularity + '/100'"></span>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
 
+  <div class="modal fade" id="modalDetails" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Détails du morceau</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" x-show="trackSelectionne">
+          <template x-if="trackSelectionne">
+            <div class="row">
+              <div class="col-4">
+                <img :src="trackSelectionne.album?.images?.[1]?.url" class="img-fluid rounded mb-2">
+                <p class="fw-bold mb-1" x-text="trackSelectionne.album?.name"></p>
+                <p class="text-muted small mb-1" x-text="trackSelectionne.album?.release_date + ' • ' + trackSelectionne.album?.total_tracks + ' titres'"></p>
+                <span class="badge bg-success" x-text="'Popularité: ' + trackSelectionne.popularity + '/100'"></span>
+              </div>
+              <div class="col-8">
+                <h4 class="fw-bold" x-text="trackSelectionne.name"></h4>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="script/script.js"></script>
+                <p class="text-muted small">Preview audio</p>
+                <audio controls class="w-100 mb-3" :src="trackSelectionne.preview_url"></audio>
+
+                <p class="fw-bold">Informations sur le morceau</p>
+                <table class="table table-sm">
+                  <tr>
+                    <td>Durée</td>
+                    <td class="text-end"><span class="badge badge-jaune" x-text="formatDuree(trackSelectionne.duration_ms)"></span></td>
+                  </tr>
+                  <tr>
+                    <td>Popularité</td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                          <div class="progress-bar badge-orange" :style="'width: ' + trackSelectionne.popularity + '%'"></div>
+                        </div>
+                        <span x-text="trackSelectionne.popularity + '/100'"></span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Numéro de piste</td>
+                    <td class="text-end" x-text="trackSelectionne.track_number"></td>
+                  </tr>
+                  <tr>
+                    <td>Explicit</td>
+                    <td class="text-end" x-text="trackSelectionne.explicit ? 'Oui' : 'Non'"></td>
+                  </tr>
+                </table>
+
+                <p class="fw-bold">Artistes</p>
+                <template x-for="artiste in trackSelectionne.artists" :key="artiste.id">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <img :src="artiste.images?.[2]?.url" class="rounded-circle" style="width:40px; height:40px; object-fit:cover;">
+                    <div>
+                      <p class="mb-0 fw-bold" x-text="artiste.name"></p>
+                      <p class="mb-0 small text-muted" x-text="'Popularité: ' + artiste.popularity + '/100  Followers: ' + artiste.followers?.total?.toLocaleString()"></p>
+                    </div>
+                  </div>
+                </template>
+
+                <p class="fw-bold mt-2">Genres</p>
+                <div class="d-flex flex-wrap gap-1">
+                  <template x-for="genre in trackSelectionne.artists?.[0]?.genres" :key="genre">
+                    <span class="badge bg-secondary" x-text="genre"></span>
+                  </template>
+                </div>
+
+                <div class="d-flex justify-content-end mt-3">
+                  <a class="btn btn-success" target="_blank"
+                    :href="'https://open.spotify.com/search/' + encodeURIComponent(trackSelectionne?.name + ' ' + trackSelectionne?.artists?.[0]?.name)">
+                    <i class="bi bi-spotify me-1"></i> Ouvrir sur Spotify
+                  </a>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer text-white text-center py-3 mt-5">
+    <p class="mb-0">© 2026 - J'imagine que ce footer a une utilité je la cherche encore...</p>
+  </footer>
+
   </body>
 </html>
